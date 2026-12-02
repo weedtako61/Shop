@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
 from app.api.health import router as health_router
-from app.api.v1 import admin, cart, catalog, orders
+from app.api.v1 import admin_extended as admin, cart, catalog, orders
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.logging import configure_logging
@@ -86,6 +86,8 @@ def create_app() -> FastAPI:
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         if request.url.path.startswith("/static/"):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        if request.url.path.startswith("/api/v1/admin"):
+            response.headers["Cache-Control"] = "no-store"
         logger.info(json.dumps({
             "event": "request", "request_id": request_id,
             "method": request.method, "path": request.url.path,
