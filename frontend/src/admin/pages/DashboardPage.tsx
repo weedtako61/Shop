@@ -101,7 +101,7 @@ export default function DashboardPage({ onNavigate }: Props) {
       <section className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
         <article className="rounded-xl border border-line bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <div><h3 className="font-semibold">Выручка по дням</h3><p className="mt-1 text-xs text-muted">Сумма завершённых к оплате заказов по UTC-дате</p></div>
+            <div><h3 className="font-semibold">Выручка по дням</h3><p className="mt-1 text-xs text-muted">Выручка по заказам без отмены, по UTC-дате</p></div>
             <span className="text-lg font-semibold tabular-nums">{formatPrice(stats.revenue_total)}</span>
           </div>
           <RevenueChart data={stats.revenue_by_day} total={stats.revenue_total} />
