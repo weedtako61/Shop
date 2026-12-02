@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/endpoints';
+import { resolveAssetUrl } from '../api/client';
 import { formatPrice } from '../lib/format';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -24,7 +25,7 @@ export default function ProductQuickView({ slug, onClose, onAdd }: Props) {
         <button onClick={onClose} aria-label="Закрыть просмотр" className="absolute right-4 top-4 z-10 rounded-lg bg-white p-2"><X size={20} /></button>
         {product.isLoading ? <div className="h-80 animate-pulse rounded-xl bg-surface" /> : product.data ? (
           <div className="flex min-h-72 items-center justify-center rounded-xl bg-surface p-6">
-            <img src={product.data.image_url} alt={product.data.title} width="800" height="800" className="max-h-[420px] w-full object-contain" />
+            <img src={resolveAssetUrl(product.data.image_url)} alt={product.data.title} width="800" height="800" className="max-h-[420px] w-full object-contain" />
           </div>
         ) : <div className="grid min-h-72 place-items-center rounded-xl bg-surface text-muted">Не удалось загрузить товар</div>}
         {product.data && (
