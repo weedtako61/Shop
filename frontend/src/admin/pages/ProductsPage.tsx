@@ -7,7 +7,6 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { adminRequest } from '../api/adminClient';
 import { adminApi } from '../api/adminEndpoints';
 import type { AdminProduct, AdminProductPage } from '../api/adminTypes';
-import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -70,7 +69,8 @@ export default function ProductsPage({ onNavigate }: Props) {
     if (category) params.set('category', category);
     if (state !== 'all') params.set('state', state);
     if (sort !== 'new') params.set('sort', sort);
-    window.history.replaceState({}, '', `/admin#/products${params.size ? `?${params.toString()}` : ''}`);
+    const queryString = params.toString();
+    window.history.replaceState({}, '', `/admin#/products${queryString ? `?${queryString}` : ''}`);
   }, [debouncedSearch, category, state, sort]);
 
   const categories = useQuery({
