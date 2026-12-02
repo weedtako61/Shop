@@ -1,6 +1,6 @@
 import { Menu, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Sidebar from './Sidebar';
 
 interface Props {
@@ -20,6 +20,17 @@ const TITLES: Record<string, string> = {
 
 export default function AdminLayout({ route, newOrders, onNavigate, onLogout, children }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const onOnline = (): void => setOnline(true);
+    const onOffline = (): void => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
   const title = route.startsWith('orders/') ? 'Заказ' : route.startsWith('products/') ? 'Товар' : TITLES[route] ?? 'Дашборд';
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -45,7 +56,10 @@ export default function AdminLayout({ route, newOrders, onNavigate, onLogout, ch
             <span>Рабочее пространство магазина</span>
           </div>
         </header>
-        <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {!online && <div role="status" aria-live="polite" className="mb-5 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">Нет соединения с сетью. Проверьте подключение: изменения не будут сохранены до восстановления связи.</div>}
+          {children}
+        </main>
       </div>
     </div>
   );
