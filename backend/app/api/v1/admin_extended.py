@@ -15,8 +15,8 @@ from app.core.errors import AppError
 from app.core.rate_limit import limit_request
 from app.core.security import require_admin
 from app.db.session import get_db
-from app.schemas.admin import AdminOrder, AdminOrderPage, AdminProduct, AdminProductList, AdminStats
-from app.schemas.api import ProductCreate, ProductPatch, StatusPatch
+from app.schemas.admin import AdminOrder, AdminOrderPage, AdminProduct, AdminProductCreate, AdminProductList, AdminStats
+from app.schemas.api import ProductPatch, StatusPatch
 from app.services import admin as admin_service
 
 router = APIRouter(
@@ -73,7 +73,7 @@ async def get_admin_product(product_id: int, db: AsyncSession = Depends(get_db))
 
 @router.post("/products", response_model=AdminProduct, status_code=201, dependencies=[Depends(admin_limit)])
 async def post_admin_product(
-    payload: ProductCreate,
+    payload: AdminProductCreate,
     request: Request,
     db: AsyncSession = Depends(get_db),
 ):
