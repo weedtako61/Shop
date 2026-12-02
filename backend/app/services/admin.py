@@ -97,7 +97,7 @@ async def create_product(db: AsyncSession, data) -> AdminProduct:
         raise AppError(422, "VALIDATION_ERROR", "Указанная категория не существует")
     if data.old_price is not None and data.old_price <= data.price:
         raise AppError(422, "VALIDATION_ERROR", "Старая цена должна быть выше текущей")
-    slug = data.slug or await unique_slug(db, data.title)
+    slug = await unique_slug(db, data.title)
     if await db.scalar(select(Product.id).where(Product.slug == slug)):
         raise AppError(409, "SLUG_CONFLICT", "Товар с таким адресом уже существует")
     image_url = data.image_url or f"/static/products/{slug}.svg"
