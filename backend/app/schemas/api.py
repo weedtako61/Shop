@@ -127,7 +127,7 @@ class OrderPage(BaseModel):
 def validate_image_url(value: str | None) -> str | None:
     if value is None:
         return value
-    if value.startswith("/static/") and ".." not in value.split("/") and "\\\\" not in value:
+    if value.startswith("/static/") and ".." not in value.split("/") and chr(92) not in value:
         return value
     parsed = urlsplit(value)
     if parsed.scheme == "https" and parsed.netloc and not parsed.username and not parsed.password:
@@ -175,6 +175,17 @@ class ProductPatch(InputModel):
     @classmethod
     def validate_image(cls, value):
         return validate_image_url(value)
+
+    @model_validator(mode="after")
+    def validate_specs(self):
+        if self.specs is not None and (
+            len(self.specs) > 30 or any(
+                not key.strip() or len(key) > 100 or not value.strip() or len(value) > 200
+                for key, value in self.specs.items()
+            )
+        ):
+            raise ValueError("Характеристики: не более 30 пар, обязательные названия и значения до 200 символов")
+        return self
 
 class StatusPatch(InputModel):
     status: Literal["confirmed", "shipped", "delivered", "cancelled"]
