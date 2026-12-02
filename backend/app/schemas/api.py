@@ -171,5 +171,10 @@ class ProductPatch(InputModel):
     image_url: str | None = None
     is_active: bool | None = None
 
+    @field_validator("image_url")
+    @classmethod
+    def validate_image(cls, value):
+        return validate_image_url(value)
+
 class StatusPatch(InputModel):
     status: Literal["confirmed", "shipped", "delivered", "cancelled"]
