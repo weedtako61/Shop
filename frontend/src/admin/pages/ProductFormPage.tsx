@@ -43,7 +43,7 @@ function fromProduct(product: AdminProduct): FormState {
   };
 }
 
-function validate(form: FormState): Record<string, string> {
+function validate(form: FormState, requireImage: boolean): Record<string, string> {
   const errors: Record<string, string> = {};
   const price = Number(form.price);
   const oldPrice = form.old_price ? Number(form.old_price) : null;
@@ -63,7 +63,7 @@ function validate(form: FormState): Record<string, string> {
     let validHttps = false;
     try { validHttps = new URL(form.image_url).protocol === 'https:'; } catch { validHttps = false; }
     if (!validPath && !validHttps) errors.image_url = 'Укажите путь /static/... или HTTPS-ссылку.';
-  } else if (form.title.trim()) {
+  } else if (requireImage) {
     errors.image_url = 'Добавьте изображение товара или укажите HTTPS-ссылку.';
   }
   return errors;
@@ -158,7 +158,7 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const nextErrors = validate(form);
+    const nextErrors = validate(form, editing);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setNotice('Проверьте поля формы');
