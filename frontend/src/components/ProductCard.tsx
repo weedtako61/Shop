@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { Heart, ShoppingBag, Car, Dumbbell, ImageOff } from 'lucide-react';
 import type { ProductCard as Product } from '../api/types';
+import { resolveAssetUrl } from '../api/client';
 import { formatPrice } from '../lib/format';
 
 interface Props {
@@ -21,7 +22,7 @@ function ProductCardView({ product, favorite, onFavorite, onAdd, onOpen }: Props
             <ImageOff size={16} />
           </div>
         ) : (
-          <img src={product.image_url} alt={product.title} loading="lazy" width="800" height="800" onError={() => setFailed(true)} className="h-full w-full object-contain p-5 transition-transform duration-200 ease-out group-hover:scale-105" />
+          <img src={resolveAssetUrl(product.image_url)} alt={product.title} loading="lazy" width="800" height="800" onError={() => setFailed(true)} className="h-full w-full object-contain p-5 transition-transform duration-200 ease-out group-hover:scale-105" />
         )}
         {product.badge && <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-ink">{product.badge}</span>}
         <button type="button" aria-label={favorite ? 'Убрать из избранного' : 'В избранное'} onClick={(event) => { event.stopPropagation(); onFavorite(product.id); }} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
