@@ -1,12 +1,10 @@
-import csv
-import io
 import time
 from datetime import date, datetime, time as time_type, timedelta, timezone
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.errors import AppError
-from app.models import Category, Order, OrderItem, Product
+from app.models import Category, Order, Product
 from app.models.entities import OrderStatusHistory, utcnow
 from app.schemas.admin import (
     AdminCategory, AdminOrder, AdminOrderItem, AdminOrderListItem,
@@ -111,6 +109,7 @@ async def create_product(db: AsyncSession, data) -> AdminProduct:
     product.search_text = make_search_text(product, category.name)
     db.add(product)
     await db.commit()
+    invalidate_admin_stats()
     return await get_product(db, product.id)
 
 async def patch_product(db: AsyncSession, product_id: int, data) -> tuple[AdminProduct, dict]:
@@ -133,6 +132,7 @@ async def patch_product(db: AsyncSession, product_id: int, data) -> tuple[AdminP
     product.search_text = make_search_text(product, category.name)
     product.updated_at = utcnow()
     await db.commit()
+    invalidate_admin_stats()
     return await get_product(db, product_id), {
         key: {"old": before[key], "new": getattr(product, key)}
         for key in before if before[key] != getattr(product, key)
