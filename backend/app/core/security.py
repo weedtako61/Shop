@@ -39,13 +39,9 @@ async def require_admin(
                 429, "RATE_LIMITED", "Слишком много попыток, повторите позже",
                 headers={"Retry-After": str(retry)},
             )
-    if not x_admin_key or not secrets.compare_digest(x_admin_key, expected):
-        async with _admin_failure_lock:
-            attempts = _admin_failures[ip]
-            while attempts and attempts[0] <= time.monotonic() - 60:
-                attempts.popleft()
-            attempts.append(time.monotonic())
-        raise AppError(403, "ADMIN_FORBIDDEN", "Доступ запрещён")
+        if not x_admin_key or not secrets.compare_digest(x_admin_key, expected):
+            attempts.append(now)
+            raise AppError(403, "ADMIN_FORBIDDEN", "Доступ запрещён")
 
 def normalize_phone(value: str) -> str:
     cleaned = re.sub(r"[\\s()\\-]", "", value)
