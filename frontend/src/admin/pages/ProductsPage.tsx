@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
 import { formatPrice } from '../../lib/format';
@@ -28,17 +28,25 @@ function initialQuery() {
 function StockInlineEdit({ stock, onSave }: { stock: number; onSave: (value: number) => void }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(String(stock));
+  const completedRef = useRef(false);
   useEffect(() => setValue(String(stock)), [stock]);
   const commit = (): void => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     const parsed = Number(value);
     if (Number.isInteger(parsed) && parsed >= 0 && parsed !== stock) onSave(parsed);
     else setValue(String(stock));
     setEditing(false);
   };
+  const cancel = (): void => {
+    completedRef.current = true;
+    setValue(String(stock));
+    setEditing(false);
+  };
   if (!editing) {
-    return <button onClick={() => setEditing(true)} aria-label={`Изменить остаток: ${stock}`} className={`rounded-md px-2 py-1 text-sm font-semibold tabular-nums hover:bg-surface ${stock === 0 ? 'text-red-700' : stock <= 5 ? 'text-amber-700' : 'text-ink'}`}>{stock === 0 ? 'Нет в наличии' : `${stock} шт.`}</button>;
+    return <button onClick={() => { completedRef.current = false; setEditing(true); }} aria-label={`Изменить остаток: ${stock}`} className={`rounded-md px-2 py-1 text-sm font-semibold tabular-nums hover:bg-surface ${stock === 0 ? 'text-red-700' : stock <= 5 ? 'text-amber-700' : 'text-ink'}`}>{stock === 0 ? 'Нет в наличии' : `${stock} шт.`}</button>;
   }
-  return <input autoFocus type="number" min="0" value={value} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') { setValue(String(stock)); setEditing(false); } }} aria-label="Остаток на складе" className="h-9 w-20 rounded-md border border-accent px-2 text-sm outline-none" />;
+  return <input autoFocus type="number" min="0" value={value} onChange={(event) => setValue(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === 'Enter') commit(); if (event.key === 'Escape') cancel(); }} aria-label="Остаток на складе" className="h-9 w-20 rounded-md border border-accent px-2 text-sm outline-none" />;
 }
 
 export default function ProductsPage({ onNavigate }: Props) {
