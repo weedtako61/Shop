@@ -187,3 +187,66 @@ async def test_upload_rejects_svg_fake_content_type_and_oversize(client, admin_h
         files={"file": ("large.webp", b"x" * (3 * 1024 * 1024 + 1), "image/webp")},
     )
     assert large.status_code == 413
+
+
+@pytest.mark.asyncio
+async def test_stats_exclude_cancelled_orders_and_fill_missing_days(client, admin_headers):
+    await client.post("/api/v1/cart/items", json={"product_id": 1, "quantity": 1})
+    created = await client.post(
+        "/api/v1/orders",
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+        json={
+            "customer_name": "Покупатель статистики",
+            "customer_phone": "+7 999 111-22-33",
+            "delivery_address": "Москва, улица Статистики, дом 2",
+        },
+    )
+    assert created.status_code == 201
+    order_list = await client.get("/api/v1/admin/orders", headers=admin_headers)
+    order_id = order_list.json()["items"][0]["id"]
+    cancelled = await client.patch(
+        f"/api/v1/admin/orders/{order_id}/status",
+        headers=admin_headers,
+        json={"status": "cancelled"},
+    )
+    assert cancelled.status_code == 200
+
+    response = await client.get("/api/v1/admin/stats?days=14", headers=admin_headers)
+    assert response.status_code == 200
+    stats = response.json()
+    assert stats["orders_total"] == 1
+    assert stats["orders_by_status"]["cancelled"] == 1
+    assert stats["revenue_total"] == 0
+    assert len(stats["revenue_by_day"]) == 14
+    assert all(day["revenue"] == 0 and day["orders"] == 0 for day in stats["revenue_by_day"])
+    assert len(stats["top_products"]) > 0
+    assert stats["top_products"][0]["id"] == 1
+
+@pytest.mark.asyncio
+async def test_order_filter_counts_ignore_selected_status(client, admin_headers):
+    await client.post("/api/v1/cart/items", json={"product_id": 1, "quantity": 1})
+    created = await client.post(
+        "/api/v1/orders",
+        headers={"Idempotency-Key": str(uuid.uuid4())},
+        json={
+            "customer_name": "Поиск по телефону",
+            "customer_phone": "+7 999 222-33-44",
+            "delivery_address": "Москва, улица Поиска, дом 3",
+        },
+    )
+    assert created.status_code == 201
+    order_id = (await client.get("/api/v1/admin/orders", headers=admin_headers)).json()["items"][0]["id"]
+    await client.patch(
+        f"/api/v1/admin/orders/{order_id}/status",
+        headers=admin_headers,
+        json={"status": "confirmed"},
+    )
+    response = await client.get(
+        "/api/v1/admin/orders",
+        headers=admin_headers,
+        params={"status": "confirmed", "search": "9992223344"},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["total"] == 1
+    assert result["status_counts"]["confirmed"] == 1
