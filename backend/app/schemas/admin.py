@@ -1,11 +1,40 @@
 from datetime import datetime, timezone
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
+from app.schemas.api import validate_image_url
 
 def _utc(value: datetime) -> str:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+class AdminProductCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=200)
+    price: int = Field(gt=0)
+    old_price: int | None = None
+    stock: int = Field(ge=0, default=10)
+    category_id: int
+    description: str = Field(min_length=2)
+    specs: dict[str, str] = Field(default_factory=dict)
+    badge: str | None = Field(default=None, max_length=50)
+    image_url: str | None = Field(default=None, max_length=500)
+    is_active: bool = True
+
+    @field_validator("image_url")
+    @classmethod
+    def validate_image(cls, value):
+        return validate_image_url(value)
+
+    @model_validator(mode="after")
+    def validate_prices_specs(self):
+        if self.old_price is not None and self.old_price <= self.price:
+            raise ValueError("Старая цена должна быть выше текущей")
+        if len(self.specs) > 30 or any(
+            not key.strip() or len(key) > 100 or not value.strip() or len(value) > 200
+            for key, value in self.specs.items()
+        ):
+            raise ValueError("Характеристики: не более 30 пар, обязательные названия и значения до 200 символов")
+        return self
 
 class AdminOutput(BaseModel):
     model_config = ConfigDict(from_attributes=True)
