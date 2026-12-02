@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
+from urllib.parse import urlsplit
 
 def serialize_utc(value: datetime) -> str:
     if value.tzinfo is None:
