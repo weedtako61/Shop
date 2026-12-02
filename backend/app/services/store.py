@@ -257,6 +257,7 @@ async def admin_patch_product(db: AsyncSession, product_id: int, data):
     await refresh_search(db, product)
     await db.commit()
     await db.refresh(product)
+    await db.refresh(product, attribute_names=["category"])
     return as_card(product)
 
 async def admin_soft_delete(db: AsyncSession, product_id: int):
