@@ -2,6 +2,7 @@ import { Menu, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import Sidebar from './Sidebar';
+import AdminToastHost from '../components/AdminToastHost';
 
 interface Props {
   route: string;
@@ -34,6 +35,7 @@ export default function AdminLayout({ route, newOrders, onNavigate, onLogout, ch
   const title = route.startsWith('orders/') ? 'Заказ' : route.startsWith('products/') ? 'Товар' : TITLES[route] ?? 'Дашборд';
   return (
     <div className="min-h-screen bg-canvas text-ink">
+      <AdminToastHost />
       <Sidebar
         route={route}
         newOrders={newOrders}
