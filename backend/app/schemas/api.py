@@ -124,6 +124,16 @@ class OrderPage(BaseModel):
     limit: int
     offset: int
 
+def validate_image_url(value: str | None) -> str | None:
+    if value is None:
+        return value
+    if value.startswith("/static/") and ".." not in value.split("/") and "\\\\" not in value:
+        return value
+    parsed = urlsplit(value)
+    if parsed.scheme == "https" and parsed.netloc and not parsed.username and not parsed.password:
+        return value
+    raise ValueError("Изображение должно быть путём /static/... или HTTPS-ссылкой")
+
 class ProductCreate(InputModel):
     title: str = Field(min_length=2, max_length=200)
     price: int = Field(gt=0)
