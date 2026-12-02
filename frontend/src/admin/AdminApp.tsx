@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAdminAuth } from './hooks/useAdminAuth';
 import { useHashRoute } from './hooks/useHashRoute';
@@ -43,7 +43,7 @@ export default function AdminApp() {
 
   if (!key) return <AdminLogin onLogin={login} notice={message} />;
 
-  let page;
+  let page: ReactNode;
   if (route === 'dashboard') {
     page = <DashboardPage onNavigate={navigate} />;
   } else if (route === 'orders') {
