@@ -11,6 +11,7 @@ import type { SpecRow } from '../components/SpecsEditor';
 import SpecsEditor from '../components/SpecsEditor';
 import PricePreview from '../components/PricePreview';
 import ImageUploader from '../components/ImageUploader';
+import { showAdminToast } from '../lib/adminToast';
 
 interface CategoryOption { id: number; name: string; slug: string; section: 'auto' | 'sport'; products_count: number; }
 interface Props { productId?: number; onNavigate: (route: string) => void; }
@@ -139,6 +140,7 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
       setBaseline(JSON.stringify(next));
       setErrors({});
       setNotice('Товар сохранён');
+      showAdminToast('Товар сохранён', 'success');
       if (!editing) onNavigate(`products/${product.id}`);
     },
     onError: (error) => {
@@ -147,7 +149,9 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
         error.errors.forEach((item) => { mapped[item.field] = item.message; });
         setErrors(mapped);
       }
-      setNotice(error instanceof Error ? error.message : 'Не удалось сохранить товар');
+      const message = error instanceof Error ? error.message : 'Не удалось сохранить товар';
+      setNotice(message);
+      showAdminToast(message, 'error');
     },
   });
 
@@ -162,6 +166,7 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       setNotice('Проверьте поля формы');
+      showAdminToast('Проверьте поля формы', 'error');
       return;
     }
     const specs: Record<string, string> = {};
@@ -248,7 +253,7 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
 
           <section>
             <h3 className="text-sm font-semibold">Изображение</h3>
-            <div className="mt-3"><ImageUploader value={form.image_url} onChange={(imageUrl) => { update('image_url', imageUrl); setUploadError(''); }} onError={setUploadError} /></div>
+            <div className="mt-3"><ImageUploader value={form.image_url} onChange={(imageUrl) => { update('image_url', imageUrl); setUploadError(''); }} onError={(message) => { setUploadError(message); showAdminToast(message, 'error'); }} /></div>
             <label className="mt-4 block text-sm font-medium">Или укажите URL изображения<input value={form.image_url} onChange={(event) => update('image_url', event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-accent" placeholder="/static/uploads/image.webp или https://…" />{errors.image_url && <span className="mt-1 block text-xs text-red-700">{errors.image_url}</span>}</label>
           </section>
           {editing && productQuery.data && <p className="rounded-lg bg-surface px-3 py-3 text-xs text-muted">Адрес товара: <span className="font-semibold text-ink">/{productQuery.data.slug}</span>. Slug не меняется после создания.</p>}
