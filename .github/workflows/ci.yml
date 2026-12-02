@@ -16,8 +16,6 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    env:
-      PYTHONPATH: .
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +34,7 @@ jobs:
       - name: Run tests
         env:
           ADMIN_API_KEY: ci-admin-key-with-at-least-thirty-two-characters
-        run: pytest
+        run: python -m pytest
       - name: Ruff
         run: ruff check .
 
