@@ -21,10 +21,10 @@ export interface OrderFilters {
   offset?: number;
 }
 
-function buildQuery(values: Record<string, string | number | boolean | undefined>): string {
+function buildQuery<T extends object>(values: T): string {
   const params = new URLSearchParams();
   Object.entries(values).forEach(([key, value]) => {
-    if (value !== undefined && value !== '') params.set(key, String(value));
+    if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
   });
   const query = params.toString();
   return query ? `?${query}` : '';
