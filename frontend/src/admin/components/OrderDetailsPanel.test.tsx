@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AdminOrder } from '../api/adminTypes';
-import type { OrderStatus } from '../../../api/types';
+import type { OrderStatus } from '../../api/types';
 import { adminApi } from '../api/adminEndpoints';
 import OrderDetailsPanel from './OrderDetailsPanel';
 
