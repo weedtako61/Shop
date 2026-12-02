@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests and lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run migrations
+        env:
+          ADMIN_API_KEY: ci-admin-key-with-at-least-thirty-two-characters
+        run: alembic upgrade head
+      - name: Run tests
+        env:
+          ADMIN_API_KEY: ci-admin-key-with-at-least-thirty-two-characters
+        run: pytest
+      - name: Ruff
+        run: ruff check .
+
+  frontend:
+    name: Frontend tests, lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install
+      - name: Unit tests
+        run: npm test
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        env:
+          VITE_API_URL: https://api.example.invalid/api/v1
+          VITE_USE_MOCK: "false"
+        run: npm run build
