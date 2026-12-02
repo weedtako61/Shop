@@ -187,8 +187,9 @@ async def upload_admin_image(
     raw = bytes(content)
     if not raw:
         raise AppError(422, "INVALID_IMAGE", "Файл не является корректным изображением")
+    lowered = raw.lower()
     head = raw.lstrip()[:512].lower()
-    if b"<svg" in head or b"<!doctype svg" in head or (head.startswith(b"<?xml") and b"<svg" in head):
+    if b"<svg" in lowered or b"<!doctype svg" in lowered or (head.startswith(b"<?xml") and b"<svg" in lowered):
         raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Поддерживаются только JPEG, PNG и WebP")
 
     try:
