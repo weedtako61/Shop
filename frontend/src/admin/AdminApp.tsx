@@ -13,7 +13,7 @@ import { adminApi } from './api/adminEndpoints';
 
 export default function AdminApp() {
   const { route, navigate } = useHashRoute();
-  const { key, message, login, logout, setMessage } = useAdminAuth();
+  const { key, message, login, logout } = useAdminAuth();
   const statsQuery = useQuery({
     queryKey: ['admin', 'stats', 7],
     queryFn: ({ signal }) => adminApi.stats(7, signal),
