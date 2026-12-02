@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowLeft, Check, Copy, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { Cart, Order, OrderPayload } from '../api/types';
+import { resolveAssetUrl } from '../api/client';
 import { api } from '../api/endpoints';
 import { formatPrice } from '../lib/format';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
@@ -88,7 +89,7 @@ export default function CartDrawer({ cart, onClose, onChange, onRemove, onOrdere
               {cart.warnings.map((warning) => <p key={warning} className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{warning}</p>)}
               {cart.items.map((line) => (
                 <div key={line.product_id} className="flex gap-3 border-b border-line pb-4">
-                  <img src={line.image_url} alt="" width="80" height="80" className="h-20 w-20 rounded-lg bg-surface object-contain p-2" />
+                  <img src={resolveAssetUrl(line.image_url)} alt="" width="80" height="80" className="h-20 w-20 rounded-lg bg-surface object-contain p-2" />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm font-medium">{line.title}</p>
                     <p className="mt-1 text-sm font-semibold tabular-nums">{formatPrice(line.unit_price)}</p>
