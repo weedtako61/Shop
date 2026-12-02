@@ -9,7 +9,7 @@ from app.models import Category, Product, CartItem, Order, OrderItem
 from app.models.entities import utcnow
 from app.schemas.api import ProductCard, ProductDetail, CategoryOut, CartOut, CartLine, OrderOut, PublicOrder
 from app.services.pricing import PricedLine, calculate_totals
-from app.services.slug import unique_slug, slugify
+from app.services.slug import unique_slug
 
 STATUS_LABELS = {"new": "Новый", "confirmed": "Подтверждён", "shipped": "Отправлен", "delivered": "Доставлен", "cancelled": "Отменён"}
 
@@ -20,7 +20,7 @@ def make_search_text(product: Product, category_name: str) -> str:
     return normalized(f"{product.title} {product.description} {category_name}")
 
 def as_card(product: Product) -> ProductCard:
-    discount = round((product.old_price - product.price) * 100 / product.old_price) if product.old_price else None
+    discount = ((product.old_price - product.price) * 100 // product.old_price) if product.old_price else None
     return ProductCard(
         id=product.id, title=product.title, slug=product.slug,
         category=product.category, price=product.price, old_price=product.old_price,
@@ -214,7 +214,8 @@ async def admin_products_list(db: AsyncSession, limit: int, offset: int, is_acti
         conditions.append(select(Category.id).where(Category.id == Product.category_id, Category.slug == category).exists())
     if search:
         for word in normalized(search[:100]).split():
-            conditions.append(Product.search_text.like(f"%{word.replace('%', r'\\%').replace('_', r'\\_')}%", escape="\\"))
+            escaped = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append(Product.search_text.like(f"%{escaped}%", escape="\\"))
     total = await db.scalar(select(func.count(Product.id)).where(*conditions)) or 0
     rows = (await db.scalars(select(Product).options(selectinload(Product.category)).where(*conditions).order_by(Product.id).limit(limit).offset(offset))).all()
     return {"items": [as_card(p) for p in rows], "total": total, "limit": limit, "offset": offset}
