@@ -2,6 +2,13 @@ from datetime import datetime, timezone
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
 
+def serialize_utc(value: datetime) -> str:
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    else:
+        value = value.astimezone(timezone.utc)
+    return value.isoformat().replace("+00:00", "Z")
+
 class InputModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -39,7 +46,7 @@ class ProductDetail(ProductCard):
     created_at: datetime
     @field_serializer("created_at")
     def serialize_created(self, value: datetime) -> str:
-        return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        return serialize_utc(value)
 
 class ProductList(BaseModel):
     items: list[ProductCard]
@@ -97,7 +104,7 @@ class OrderOut(BaseModel):
     created_at: datetime
     @field_serializer("created_at")
     def serialize_created(self, value: datetime) -> str:
-        return value.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
+        return serialize_utc(value)
 
 class PublicOrder(BaseModel):
     order_number: str
