@@ -9,6 +9,7 @@ import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 import OrderDetailsPanel from '../components/OrderDetailsPanel';
+import { showAdminToast } from '../lib/adminToast';
 
 interface Props {
   detailId?: number;
@@ -95,8 +96,11 @@ export default function OrdersPage({ detailId, onNavigate }: Props) {
       anchor.download = 'autofit-orders.csv';
       anchor.click();
       URL.revokeObjectURL(url);
+      showAdminToast('Экспорт заказов подготовлен', 'success');
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Не удалось экспортировать заказы');
+      const message = error instanceof Error ? error.message : 'Не удалось экспортировать заказы';
+      setNotice(message);
+      showAdminToast(message, 'error');
     } finally {
       setExporting(false);
     }
@@ -105,6 +109,7 @@ export default function OrdersPage({ detailId, onNavigate }: Props) {
   const totalAll = query.data ? Object.values(query.data.status_counts).reduce((sum, value) => sum + value, 0) : 0;
   const setMessage = (message: string): void => {
     setNotice(message);
+    showAdminToast(message, /не удалось|ошибк|невозмож/i.test(message) ? 'error' : 'success');
     window.setTimeout(() => setNotice(''), 3500);
   };
 
