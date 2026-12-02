@@ -16,6 +16,10 @@ const STEPS: Array<{ status: OrderStatus; label: string }> = [
   { status: 'new', label: 'Новый' }, { status: 'confirmed', label: 'Подтверждён' },
   { status: 'shipped', label: 'Отправлен' }, { status: 'delivered', label: 'Доставлен' },
 ];
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  new: 'Новый', confirmed: 'Подтверждён', shipped: 'Отправлен',
+  delivered: 'Доставлен', cancelled: 'Отменён',
+};
 const ACTIONS: Record<OrderStatus, string> = {
   new: 'Новый', confirmed: 'Подтвердить заказ',
   shipped: 'Передать в доставку', delivered: 'Отметить доставленным',
@@ -95,7 +99,7 @@ export default function OrderDetailsPanel({ orderId, onClose, onNotice }: Props)
             </div>)}
             <div className="flex items-center justify-between py-4"><span className="text-sm text-muted">Итого</span><span className="text-xl font-semibold tabular-nums">{formatPrice(order.total_amount)}</span></div>
           </div></section>
-          <section><h3 className="font-semibold">История статусов</h3>{order.status_history.length === 0 ? <p className="mt-3 text-sm text-muted">История пока пуста.</p> : <ol className="mt-3 space-y-4 border-l border-line pl-4">{order.status_history.map((event, index) => <li key={`${event.created_at}-${index}`} className="relative"><span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-white" /><p className="text-sm font-medium">{event.from_status ? `${event.from_status} → ${event.to_status}` : 'Заказ создан'}</p><p className="mt-1 text-xs text-muted">{new Date(event.created_at).toLocaleString('ru-RU')}</p></li>)}</ol>}</section>
+          <section><h3 className="font-semibold">История статусов</h3>{order.status_history.length === 0 ? <p className="mt-3 text-sm text-muted">История пока пуста.</p> : <ol className="mt-3 space-y-4 border-l border-line pl-4">{order.status_history.map((event, index) => <li key={`${event.created_at}-${index}`} className="relative"><span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-white" /><p className="text-sm font-medium">{event.from_status ? `${STATUS_LABELS[event.from_status as OrderStatus] ?? event.from_status} → ${STATUS_LABELS[event.to_status as OrderStatus] ?? event.to_status}` : 'Заказ создан'}</p><p className="mt-1 text-xs text-muted">{new Date(event.created_at).toLocaleString('ru-RU')}</p></li>)}</ol>}</section>
         </div>}
       </section>
     </div>
