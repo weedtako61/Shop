@@ -21,12 +21,25 @@ const TABS: Array<{ status: OrderStatus | ''; label: string }> = [
   { status: 'delivered', label: 'Доставленные' }, { status: 'cancelled', label: 'Отменённые' },
 ];
 
+function initialFilters() {
+  const query = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+  const rawStatus = query.get('status') ?? '';
+  const validStatus = TABS.some((tab) => tab.status === rawStatus);
+  return {
+    status: validStatus ? rawStatus as OrderStatus | '' : '',
+    search: query.get('search') ?? '',
+    dateFrom: query.get('date_from') ?? '',
+    dateTo: query.get('date_to') ?? '',
+  };
+}
+
 export default function OrdersPage({ detailId, onNavigate }: Props) {
-  const [status, setStatus] = useState<OrderStatus | ''>('');
-  const [search, setSearch] = useState('');
+  const initial = useMemo(initialFilters, []);
+  const [status, setStatus] = useState<OrderStatus | ''>(initial.status);
+  const [search, setSearch] = useState(initial.search);
   const debouncedSearch = useDebounce(search, 300);
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom, setDateFrom] = useState(initial.dateFrom);
+  const [dateTo, setDateTo] = useState(initial.dateTo);
   const [offset, setOffset] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -54,6 +67,16 @@ export default function OrdersPage({ detailId, onNavigate }: Props) {
     document.addEventListener('visibilitychange', refreshWhenVisible);
     return () => document.removeEventListener('visibilitychange', refreshWhenVisible);
   }, [query.refetch]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (debouncedSearch) params.set('search', debouncedSearch);
+    if (dateFrom) params.set('date_from', dateFrom);
+    if (dateTo) params.set('date_to', dateTo);
+    const suffix = params.toString();
+    window.history.replaceState({}, '', `/admin#/orders${suffix ? `?${suffix}` : ''}`);
+  }, [status, debouncedSearch, dateFrom, dateTo]);
 
   useEffect(() => { setOffset(0); }, [status, debouncedSearch, dateFrom, dateTo]);
 
