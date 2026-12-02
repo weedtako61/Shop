@@ -183,6 +183,11 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
   };
 
   const selectedCategory = categories.data?.find((category) => category.id === Number(form.category_id));
+  const pricingIsSaved = Boolean(
+    productQuery.data &&
+    Number(form.price) === productQuery.data.price &&
+    (form.old_price ? Number(form.old_price) : null) === productQuery.data.old_price
+  );
   const previewProduct = useMemo<StoreProductCard>(() => {
     const price = Number(form.price) > 0 ? Number(form.price) : 1;
     const oldPrice = Number(form.old_price) > price ? Number(form.old_price) : null;
@@ -197,13 +202,13 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
       },
       price,
       old_price: oldPrice,
-      discount_percent: oldPrice ? Math.floor(((oldPrice - price) / oldPrice) * 100) : null,
+      discount_percent: pricingIsSaved ? productQuery.data?.discount_percent ?? null : null,
       badge: form.badge || null,
       image_url: form.image_url || '/static/products/preview.svg',
       stock: Number(form.stock) || 0,
       in_stock: Number(form.stock) > 0,
     };
-  }, [form, productId, productQuery.data?.slug, selectedCategory]);
+  }, [form, productId, productQuery.data?.slug, productQuery.data?.discount_percent, pricingIsSaved, selectedCategory]);
 
   if (editing && productQuery.isLoading) return <div className="h-96 animate-pulse rounded-xl bg-surface" />;
   if (editing && (productQuery.isError || !productQuery.data)) return <div className="rounded-xl border border-line bg-white p-8 text-center"><p className="text-sm text-muted">Не удалось загрузить товар.</p><button onClick={() => void productQuery.refetch()} className="mt-4 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white">Повторить</button></div>;
@@ -228,7 +233,7 @@ export default function ProductFormPage({ productId, onNavigate }: Props) {
           <section className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium">Цена, ₽<input type="number" min="1" step="1" value={form.price} onChange={(event) => update('price', event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-accent" placeholder="2490" />{errors.price && <span className="mt-1 block text-xs text-red-700">{errors.price}</span>}</label>
             <label className="text-sm font-medium">Старая цена, ₽<input type="number" min="1" step="1" value={form.old_price} onChange={(event) => update('old_price', event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-accent" placeholder="2990" />{errors.old_price && <span className="mt-1 block text-xs text-red-700">{errors.old_price}</span>}</label>
-            <div className="sm:col-span-2"><PricePreview price={form.price} oldPrice={form.old_price} /></div>
+            <div className="sm:col-span-2"><PricePreview price={form.price} oldPrice={form.old_price} discountPercent={productQuery.data?.discount_percent ?? null} pricingIsSaved={pricingIsSaved} /></div>
             <label className="text-sm font-medium">Остаток на складе<input type="number" min="0" step="1" value={form.stock} onChange={(event) => update('stock', event.target.value)} className="mt-2 h-11 w-full rounded-lg border border-line px-3 text-sm outline-none focus:border-accent" />{errors.stock && <span className="mt-1 block text-xs text-red-700">{errors.stock}</span>}</label>
             <label className="flex items-center gap-3 self-end rounded-lg bg-surface px-3 py-3 text-sm font-medium"><input type="checkbox" checked={form.is_active} onChange={(event) => update('is_active', event.target.checked)} className="h-4 w-4 accent-[#FF5A1F]" />В продаже</label>
           </section>
