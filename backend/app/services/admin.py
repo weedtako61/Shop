@@ -122,6 +122,8 @@ async def patch_product(db: AsyncSession, product_id: int, data) -> tuple[AdminP
     next_old_price = values.get("old_price", product.old_price)
     if next_old_price is not None and next_old_price <= next_price:
         raise AppError(422, "VALIDATION_ERROR", "Старая цена должна быть выше текущей")
+    if "image_url" in values and values["image_url"] is None:
+        raise AppError(422, "VALIDATION_ERROR", "У товара должно быть изображение или корректная ссылка")
     if "category_id" in values:
         category = await db.get(Category, values["category_id"])
         if not category:
