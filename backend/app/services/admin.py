@@ -22,7 +22,7 @@ ALLOWED_TRANSITIONS = {
     "delivered": (),
     "cancelled": (),
 }
-_stats_cache: dict[int, tuple[float, AdminStats]] = {}
+_stats_cache: dict[tuple[str, int], tuple[float, AdminStats]] = {}
 
 def invalidate_admin_stats() -> None:
     _stats_cache.clear()
@@ -260,7 +260,9 @@ async def update_order_status(db: AsyncSession, order_id: int, status: str) -> t
 
 async def stats(db: AsyncSession, days: int) -> AdminStats:
     now_mono = time.monotonic()
-    cached = _stats_cache.get(days)
+    bind = db.get_bind()
+    cache_key = (str(bind.url), days)
+    cached = _stats_cache.get(cache_key)
     if cached and cached[0] > now_mono:
         return cached[1]
     now = datetime.now(timezone.utc)
@@ -305,7 +307,7 @@ async def stats(db: AsyncSession, days: int) -> AdminStats:
         top_products=[TopProduct(id=row.id, title=row.title, sales_count=row.sales_count, image_url=row.image_url) for row in top_rows],
         recent_orders=[order_list_item(row) for row in recent_rows],
     )
-    _stats_cache[days] = (now_mono + 30, result)
+    _stats_cache[cache_key] = (now_mono + 30, result)
     return result
 
 async def csv_rows(
