@@ -15,14 +15,14 @@ const query = (params: ProductParams): string => {
   return search.toString();
 };
 export const api = {
-  categories: (): Promise<Category[]> => useMock ? mockGetCategories() : request('/categories'),
-  products: (params: ProductParams): Promise<ProductList> => useMock ? mockGetProducts(params) : request(`/products?${query(params)}`),
-  product: (slug: string): Promise<ProductDetail> => useMock ? mockGetProduct(slug) : request(`/products/${encodeURIComponent(slug)}`),
-  cart: (): Promise<Cart> => useMock ? mockGetCart() : request('/cart'),
-  addCart: (productId: number, quantity: number): Promise<Cart> => useMock ? mockAddCart(productId, quantity) : request('/cart/items', { method: 'POST', body: JSON.stringify({ product_id: productId, quantity }) }),
-  patchCart: (productId: number, quantity: number): Promise<Cart> => useMock ? mockPatchCart(productId, quantity) : request(`/cart/items/${productId}`, { method: 'PATCH', body: JSON.stringify({ quantity }) }),
-  deleteCart: (productId: number): Promise<Cart> => useMock ? mockDeleteCart(productId) : request(`/cart/items/${productId}`, { method: 'DELETE' }),
-  clearCart: (): Promise<Cart> => useMock ? mockClearCart() : request('/cart', { method: 'DELETE' }),
-  createOrder: (payload: OrderPayload, key: string): Promise<Order> => useMock ? mockCreateOrder(payload, key) : request('/orders', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(payload) }),
-  trackOrder: (number: string, last4: string): Promise<PublicOrder> => useMock ? mockTrackOrder(number, last4) : request(`/orders/${encodeURIComponent(number)}?phone_last4=${encodeURIComponent(last4)}`)
+  categories: (): Promise<Category[]> => useMock ? mockGetCategories() : request<Category[]>('/categories'),
+  products: (params: ProductParams): Promise<ProductList> => useMock ? mockGetProducts(params) : request<ProductList>(`/products?${query(params)}`),
+  product: (slug: string): Promise<ProductDetail> => useMock ? mockGetProduct(slug) : request<ProductDetail>(`/products/${encodeURIComponent(slug)}`),
+  cart: (): Promise<Cart> => useMock ? mockGetCart() : request<Cart>('/cart'),
+  addCart: (productId: number, quantity: number): Promise<Cart> => useMock ? mockAddCart(productId, quantity) : request<Cart>('/cart/items', { method: 'POST', body: JSON.stringify({ product_id: productId, quantity }) }),
+  patchCart: (productId: number, quantity: number): Promise<Cart> => useMock ? mockPatchCart(productId, quantity) : request<Cart>(`/cart/items/${productId}`, { method: 'PATCH', body: JSON.stringify({ quantity }) }),
+  deleteCart: (productId: number): Promise<Cart> => useMock ? mockDeleteCart(productId) : request<Cart>(`/cart/items/${productId}`, { method: 'DELETE' }),
+  clearCart: (): Promise<Cart> => useMock ? mockClearCart() : request<Cart>('/cart', { method: 'DELETE' }),
+  createOrder: (payload: OrderPayload, key: string): Promise<Order> => useMock ? mockCreateOrder(payload, key) : request<Order>('/orders', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(payload) }),
+  trackOrder: (number: string, last4: string): Promise<PublicOrder> => useMock ? mockTrackOrder(number, last4) : request<PublicOrder>(`/orders/${encodeURIComponent(number)}?phone_last4=${encodeURIComponent(last4)}`)
 };
