@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminRequest } from '../api/adminClient';
@@ -23,7 +24,7 @@ describe('useAdminAuth', () => {
   it('logs out and clears admin query cache after a 403 response', async () => {
     saveAdminKey('revoked-key');
     queryClient.setQueryData(['admin', 'stats', 7], { orders_total: 4 });
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
+    const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
     const { result } = renderHook(() => useAdminAuth(), { wrapper });
