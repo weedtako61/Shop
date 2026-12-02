@@ -35,7 +35,7 @@ function StockInlineEdit({ stock, onSave }: { stock: number; onSave: (value: num
     if (completedRef.current) return;
     completedRef.current = true;
     const parsed = Number(value);
-    if (Number.isInteger(parsed) && parsed >= 0 && parsed !== stock) onSave(parsed);
+    if (value.trim() !== '' && Number.isInteger(parsed) && parsed >= 0 && parsed !== stock) onSave(parsed);
     else setValue(String(stock));
     setEditing(false);
   };
