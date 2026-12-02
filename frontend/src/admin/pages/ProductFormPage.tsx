@@ -4,14 +4,13 @@ import { ArrowLeft, Save } from 'lucide-react';
 import type { ProductCard as StoreProductCard } from '../../api/types';
 import { ProductCard } from '../../components/ProductCard';
 import { formatPrice } from '../../lib/format';
-import { adminRequest } from '../api/adminClient';
+import { AdminApiError, adminRequest } from '../api/adminClient';
 import { adminApi } from '../api/adminEndpoints';
 import type { AdminProduct, ProductPayload } from '../api/adminTypes';
 import type { SpecRow } from '../components/SpecsEditor';
 import SpecsEditor from '../components/SpecsEditor';
 import PricePreview from '../components/PricePreview';
 import ImageUploader from '../components/ImageUploader';
-import { AdminApiError } from '../api/adminClient';
 
 interface CategoryOption { id: number; name: string; slug: string; section: 'auto' | 'sport'; products_count: number; }
 interface Props { productId?: number; onNavigate: (route: string) => void; }
@@ -64,6 +63,8 @@ function validate(form: FormState): Record<string, string> {
     let validHttps = false;
     try { validHttps = new URL(form.image_url).protocol === 'https:'; } catch { validHttps = false; }
     if (!validPath && !validHttps) errors.image_url = 'Укажите путь /static/... или HTTPS-ссылку.';
+  } else if (form.title.trim()) {
+    errors.image_url = 'Добавьте изображение товара или укажите HTTPS-ссылку.';
   }
   return errors;
 }
