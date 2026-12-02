@@ -42,6 +42,7 @@ async def create_order(db: AsyncSession, session_id: str, idempotency_key: str, 
             db.add(order)
             await db.flush()
             order.order_number = f"AF-{1000 + order.id}"
+            db.add(OrderStatusHistory(order_id=order.id, from_status=None, to_status="new", created_at=order.created_at or utcnow()))
             order_id = order.id
             for product_id, title, price, quantity in snapshots:
                 db.add(OrderItem(order_id=order.id, product_id=product_id, product_title=title, price_at_purchase=price, quantity=quantity))
