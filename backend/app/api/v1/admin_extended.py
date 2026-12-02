@@ -1,4 +1,3 @@
-import asyncio
 import csv
 import io
 import warnings
@@ -25,7 +24,7 @@ router = APIRouter(
     tags=["Администрирование"],
     dependencies=[Depends(require_admin)],
 )
-STATIC_DIR = Path(__file__).resolve().parents[2] / "static" / "uploads"
+STATIC_DIR = Path(__file__).resolve().parents[3] / "static" / "uploads"
 MAX_UPLOAD_BYTES = 3 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 
@@ -94,15 +93,10 @@ async def patch_admin_product(
     db: AsyncSession = Depends(get_db),
 ):
     product, changes = await admin_service.patch_product(db, product_id, payload)
-    _audit(request, "product_updated", "product", product_id, changes)
+    action = "product_updated"
     if changes.get("is_active"):
-        _audit(
-            request,
-            "product_restored" if changes["is_active"]["new"] else "product_hidden",
-            "product",
-            product_id,
-            {"is_active": changes["is_active"]},
-        )
+        action = "product_restored" if changes["is_active"]["new"] else "product_hidden"
+    _audit(request, action, "product", product_id, changes)
     return product
 
 @router.delete("/products/{product_id}", status_code=204, dependencies=[Depends(admin_limit)])
