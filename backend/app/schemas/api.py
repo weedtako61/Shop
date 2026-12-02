@@ -146,6 +146,11 @@ class ProductCreate(InputModel):
     badge: str | None = Field(default=None, max_length=50)
     image_url: str | None = Field(default=None, max_length=500)
     is_active: bool = True
+    @field_validator("image_url")
+    @classmethod
+    def validate_image(cls, value):
+        return validate_image_url(value)
+
     @model_validator(mode="after")
     def validate_prices_specs(self):
         if self.old_price is not None and self.old_price <= self.price:
