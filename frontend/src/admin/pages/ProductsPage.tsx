@@ -10,6 +10,7 @@ import type { AdminProduct, AdminProductPage } from '../api/adminTypes';
 import EmptyState from '../components/EmptyState';
 import Pagination from '../components/Pagination';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { showAdminToast } from '../lib/adminToast';
 
 interface CategoryOption { id: number; name: string; slug: string; section: 'auto' | 'sport'; products_count: number; }
 interface Props { onNavigate: (route: string) => void; }
@@ -105,11 +106,16 @@ export default function ProductsPage({ onNavigate }: Props) {
       } : current);
       return { previous };
     },
-    onError: (_error, _variables, context) => {
+    onError: (error, _variables, context) => {
       context?.previous.forEach(([key, value]) => queryClient.setQueryData(key, value));
-      setNotice('Не удалось обновить остаток');
+      const message = error instanceof Error ? error.message : 'Не удалось обновить остаток';
+      setNotice(message);
+      showAdminToast(message, 'error');
     },
-    onSuccess: () => setNotice('Остаток обновлён'),
+    onSuccess: () => {
+      setNotice('Остаток обновлён');
+      showAdminToast('Остаток обновлён', 'success');
+    },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
@@ -121,10 +127,16 @@ export default function ProductsPage({ onNavigate }: Props) {
     onSuccess: async (_product, variables) => {
       await queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       await queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] });
-      setNotice(variables.is_active ? 'Товар возвращён в продажу' : 'Товар скрыт из магазина');
+      const message = variables.is_active ? 'Товар возвращён в продажу' : 'Товар скрыт из магазина';
+      setNotice(message);
+      showAdminToast(message, 'success');
       setPendingHide(null);
     },
-    onError: (error) => setNotice(error instanceof Error ? error.message : 'Не удалось изменить статус товара'),
+    onError: (error) => {
+      const message = error instanceof Error ? error.message : 'Не удалось изменить статус товара';
+      setNotice(message);
+      showAdminToast(message, 'error');
+    },
   });
 
   const updateStock = (id: number, stock: number): void => stockMutation.mutate({ id, stock });
