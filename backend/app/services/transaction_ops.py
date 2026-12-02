@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.errors import AppError
-from app.models import CartItem, Order, OrderItem, Product
+from app.models import CartItem, Order, OrderItem, Product, OrderStatusHistory
 from app.schemas.api import OrderOut
 from app.services.pricing import PricedLine, calculate_totals
 from app.services.store import order_output
