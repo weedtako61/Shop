@@ -1,4 +1,5 @@
 import { Menu, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import Sidebar from './Sidebar';
 
@@ -7,7 +8,7 @@ interface Props {
   newOrders: number;
   onNavigate: (route: string) => void;
   onLogout: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 const TITLES: Record<string, string> = {
