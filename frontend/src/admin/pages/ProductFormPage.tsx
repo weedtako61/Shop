@@ -12,6 +12,7 @@ import SpecsEditor from '../components/SpecsEditor';
 import PricePreview from '../components/PricePreview';
 import ImageUploader from '../components/ImageUploader';
 import { showAdminToast } from '../lib/adminToast';
+import { validatePriceFields, validateProductSpecs } from '../lib/productValidation';
 
 interface CategoryOption { id: number; name: string; slug: string; section: 'auto' | 'sport'; products_count: number; }
 interface Props { productId?: number; onNavigate: (route: string) => void; }
@@ -51,14 +52,11 @@ function validate(form: FormState, requireImage: boolean): Record<string, string
   const stock = Number(form.stock);
   if (form.title.trim().length < 2 || form.title.trim().length > 200) errors.title = 'Название должно содержать от 2 до 200 символов.';
   if (!Number.isInteger(Number(form.category_id)) || Number(form.category_id) <= 0) errors.category_id = 'Выберите категорию.';
-  if (!Number.isInteger(price) || price <= 0) errors.price = 'Цена должна быть положительным целым числом.';
-  if (oldPrice !== null && (!Number.isInteger(oldPrice) || oldPrice <= price)) errors.old_price = 'Старая цена должна быть выше текущей.';
+  Object.assign(errors, validatePriceFields(price, oldPrice));
   if (!Number.isInteger(stock) || stock < 0) errors.stock = 'Остаток должен быть целым числом не меньше нуля.';
   if (form.description.trim().length < 2) errors.description = 'Добавьте описание товара.';
-  if (form.specs.length > 30) errors.specs = 'Можно добавить не более 30 характеристик.';
-  const keys = form.specs.map((row) => row.key.trim().toLocaleLowerCase('ru-RU'));
-  if (form.specs.some((row) => !row.key.trim() || !row.value.trim() || row.value.length > 200)) errors.specs = 'Заполните название и значение каждой характеристики. Значение — до 200 символов.';
-  if (new Set(keys).size !== keys.length) errors.specs = 'Названия характеристик не должны повторяться.';
+  const specsError = validateProductSpecs(form.specs);
+  if (specsError) errors.specs = specsError;
   if (form.image_url.trim()) {
     const validPath = form.image_url.startsWith('/static/') && !form.image_url.includes('..');
     let validHttps = false;
