@@ -2,6 +2,14 @@ import type { ApiErrorPayload } from './types';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1';
 
+export function resolveAssetUrl(path: string): string {
+  try {
+    return new URL(path, new URL(API_URL).origin).toString();
+  } catch {
+    return path;
+  }
+}
+
 function safeStorageGet(key: string): string | null {
   try { return window.localStorage.getItem(key); } catch { return null; }
 }
