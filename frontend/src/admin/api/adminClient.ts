@@ -113,8 +113,35 @@ export async function downloadAdminCsv(path: string): Promise<Blob> {
   return response.blob();
 }
 
-export async function uploadAdminImage(file: File, signal?: AbortSignal): Promise<{ image_url: string }> {
-  const body = new FormData();
-  body.append('file', file);
-  return adminRequest<{ image_url: string }>('/admin/uploads', { method: 'POST', body, signal });
+export async function uploadAdminImage(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<{ image_url: string }> {
+  const key = getAdminKey();
+  if (!key) throw new AdminApiError(401, { detail: 'Сессия завершена', code: 'ADMIN_FORBIDDEN' });
+  return new Promise((resolve, reject) => {
+    const body = new FormData();
+    body.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_URL}/admin/uploads`);
+    xhr.setRequestHeader('X-Admin-Key', key);
+    xhr.timeout = 15_000;
+    xhr.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
+    });
+    xhr.addEventListener('load', () => {
+      let payload: unknown;
+      try { payload = JSON.parse(xhr.responseText) as unknown; } catch { payload = {}; }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(payload as { image_url: string });
+        return;
+      }
+      const error = typeof payload === 'object' && payload !== null ? payload as ErrorPayload : {};
+      if (xhr.status === 403) notifyUnauthorized();
+      reject(new AdminApiError(xhr.status, error, Number(xhr.getResponseHeader('Retry-After') ?? 0)));
+    });
+    xhr.addEventListener('error', () => reject(new AdminApiError(0, { detail: 'Не удалось загрузить изображение', code: 'NETWORK_ERROR' })));
+    xhr.addEventListener('timeout', () => reject(new AdminApiError(0, { detail: 'Превышено время загрузки изображения', code: 'TIMEOUT' })));
+    xhr.send(body);
+  });
 }
