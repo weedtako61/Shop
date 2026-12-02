@@ -85,32 +85,52 @@ export async function adminRequest<T>(path: string, init: RequestInit = {}): Pro
 }
 
 export async function verifyAdminKey(key: string): Promise<void> {
-  const response = await fetch(`${API_URL}/admin/session`, {
-    method: 'GET',
-    headers: { 'X-Admin-Key': key },
-    cache: 'no-store',
-  });
-  if (!response.ok) {
-    const payload = await parsePayload(response);
-    const error = typeof payload === 'object' && payload !== null ? payload as ErrorPayload : {};
-    throw new AdminApiError(response.status, error, Number(response.headers.get('Retry-After') ?? 0));
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 15_000);
+  try {
+    const response = await fetch(`${API_URL}/admin/session`, {
+      method: 'GET',
+      headers: { 'X-Admin-Key': key },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const payload = await parsePayload(response);
+      const error = typeof payload === 'object' && payload !== null ? payload as ErrorPayload : {};
+      throw new AdminApiError(response.status, error, Number(response.headers.get('Retry-After') ?? 0));
+    }
+  } catch (error) {
+    if (error instanceof AdminApiError) throw error;
+    throw new AdminApiError(0, { detail: controller.signal.aborted ? 'Время проверки ключа истекло' : 'Не удалось связаться с сервером', code: controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR' });
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
 export async function downloadAdminCsv(path: string): Promise<Blob> {
   const key = getAdminKey();
   if (!key) throw new AdminApiError(401, { detail: 'Сессия завершена', code: 'ADMIN_FORBIDDEN' });
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { 'X-Admin-Key': key },
-    cache: 'no-store',
-  });
-  if (!response.ok) {
-    const payload = await parsePayload(response);
-    const error = typeof payload === 'object' && payload !== null ? payload as ErrorPayload : {};
-    if (response.status === 403) notifyUnauthorized();
-    throw new AdminApiError(response.status, error, Number(response.headers.get('Retry-After') ?? 0));
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 15_000);
+  try {
+    const response = await fetch(`${API_URL}${path}`, {
+      headers: { 'X-Admin-Key': key },
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      const payload = await parsePayload(response);
+      const error = typeof payload === 'object' && payload !== null ? payload as ErrorPayload : {};
+      if (response.status === 403) notifyUnauthorized();
+      throw new AdminApiError(response.status, error, Number(response.headers.get('Retry-After') ?? 0));
+    }
+    return await response.blob();
+  } catch (error) {
+    if (error instanceof AdminApiError) throw error;
+    throw new AdminApiError(0, { detail: controller.signal.aborted ? 'Время экспорта истекло' : 'Не удалось скачать файл', code: controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR' });
+  } finally {
+    window.clearTimeout(timer);
   }
-  return response.blob();
 }
 
 export async function uploadAdminImage(
