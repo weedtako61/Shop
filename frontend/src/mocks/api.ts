@@ -87,7 +87,7 @@ export async function mockCreateOrder(payload: OrderPayload, idempotencyKey: str
   const items = cartItems.map((line) => ({ product_id: line.product_id, product_title: line.title, price_at_purchase: line.unit_price, quantity: line.quantity, line_total: line.line_total }));
   const order: Order = {
     order_number: `AF-${nextOrder++}`, status: 'new', status_label: 'Новый', customer_name: payload.customer_name,
-    customer_phone: payload.customer_phone.replace(/[\s()\-]/g, ''), delivery_address: payload.delivery_address, comment: payload.comment ?? null,
+    customer_phone: payload.customer_phone.replace(/[\s()-]/g, ''), delivery_address: payload.delivery_address, comment: payload.comment ?? null,
     items, total_amount: items.reduce((sum, item) => sum + item.line_total, 0), created_at: new Date().toISOString()
   };
   for (const line of cartItems) {
