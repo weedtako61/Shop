@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+import app.seed as seed_module
 from app.db.base import Base
 from app.models import Product
-import app.seed as seed_module
 
 
 @pytest.mark.asyncio

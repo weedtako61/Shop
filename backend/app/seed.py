@@ -1,6 +1,6 @@
 import asyncio
 from datetime import timedelta
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from app.db.session import SessionLocal
 from app.models import Category, Product
 from app.models.entities import utcnow

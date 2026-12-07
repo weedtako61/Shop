@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from app.core import security
 from app.api.v1 import admin_extended
+from app.core import security
 
 @pytest.fixture
 def admin_headers(monkeypatch):
