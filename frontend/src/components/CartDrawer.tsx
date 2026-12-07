@@ -65,7 +65,7 @@ export default function CartDrawer({ cart, onClose, onChange, onRemove, onOrdere
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div className="grid h-16 w-16 place-items-center rounded-full bg-surface text-accent"><Check size={30} /></div>
             <h3 className="mt-5 text-2xl font-semibold">{order.order_number}</h3>
-            <p className="mt-2 text-muted">Заказ принят. Сохраните номер для отслеживания.</p>
+            <p className="mt-2 text-muted">Заказ создан. Доставка и способ оплаты согласуются отдельно. Сохраните номер для отслеживания.</p>
             <p className="mt-5 text-xl font-bold tabular-nums">{formatPrice(order.total_amount)}</p>
             <p className="mt-4 text-sm text-muted">Для проверки статуса понадобятся последние четыре цифры телефона.</p>
             <button onClick={() => void navigator.clipboard?.writeText(order.order_number)} className="mt-6 inline-flex items-center gap-2 rounded-lg border border-line px-4 py-3 text-sm font-medium"><Copy size={16} /> Скопировать номер</button>
@@ -80,6 +80,7 @@ export default function CartDrawer({ cart, onClose, onChange, onRemove, onOrdere
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <div className="mt-auto border-t border-line pt-4">
               <div className="mb-4 flex justify-between text-lg font-semibold"><span>Итого</span><span className="tabular-nums">{formatPrice(cart.total_price)}</span></div>
+              <p className="mb-4 text-xs leading-5 text-muted">Стоимость доставки и способ оплаты согласуются отдельно. Онлайн-оплата на сайте пока не подключена.</p>
               <button disabled={busy || !cart.items.length} className="w-full rounded-lg bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-hover disabled:opacity-50">{busy ? 'Оформляем…' : 'Подтвердить заказ'}</button>
             </div>
           </form>

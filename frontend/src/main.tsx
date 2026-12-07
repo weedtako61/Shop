@@ -5,6 +5,8 @@ import '@fontsource-variable/inter';
 import './index.css';
 import App from './App';
 
+// This entry point intentionally lazy-loads the admin component.
+// eslint-disable-next-line react-refresh/only-export-components
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 const isAdminPath = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
 import ErrorBoundary from './components/ErrorBoundary';

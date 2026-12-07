@@ -107,7 +107,7 @@ export default function ProductsPage({ onNavigate }: Props) {
       return { previous };
     },
     onError: (error, _variables, context) => {
-      context?.previous.forEach(([key, value]) => queryClient.setQueryData(key, value));
+      context?.previous.forEach(([key, value]) => queryClient.setQueryData<AdminProductPage>(key, value));
       const message = error instanceof Error ? error.message : 'Не удалось обновить остаток';
       setNotice(message);
       showAdminToast(message, 'error');

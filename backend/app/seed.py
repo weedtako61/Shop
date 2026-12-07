@@ -1,6 +1,6 @@
 import asyncio
 from datetime import timedelta
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from app.db.session import SessionLocal
 from app.models import Category, Product
 from app.models.entities import utcnow
@@ -26,10 +26,12 @@ PRODUCTS = [
 
 async def seed_database():
     async with SessionLocal() as db:
-        count = await db.scalar(select(func.count(Product.id))) or 0
-        if count:
+        # Categories are the initialization marker, not products. The catalog may
+        # legitimately become empty after an administrator removes every product;
+        # that must never cause demo products to reappear on the next restart.
+        initialized = await db.scalar(select(func.count(Category.id))) or 0
+        if initialized:
             return
-        await db.rollback()
         category_rows = [Category(name=name, slug=slug, section=section) for name, slug, section in CATEGORIES]
         db.add_all(category_rows)
         await db.flush()

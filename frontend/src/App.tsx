@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Car, Dumbbell, Heart, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
+import { Car, Heart, Search, ShieldCheck, ShoppingBag, Truck, X } from 'lucide-react';
 import { api } from './api/endpoints';
 import type { Section, SortMode } from './api/types';
 import { ProductCard } from './components/ProductCard';
@@ -192,10 +192,10 @@ export default function App() {
           {products.isError ? (
             <div className="rounded-xl border border-line p-12 text-center"><h3 className="text-lg font-semibold">Не удалось загрузить каталог</h3><p className="mt-2 text-sm text-muted">Проверьте подключение и попробуйте ещё раз.</p><button onClick={() => void products.refetch()} className="mt-5 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white">Повторить</button></div>
           ) : products.isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="animate-pulse"><div className="h-[240px] rounded-xl bg-surface" /><div className="mt-4 h-3 w-1/3 rounded bg-surface" /><div className="mt-3 h-5 rounded bg-surface" /><div className="mt-2 h-5 w-2/3 rounded bg-surface" /></div>)}</div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="animate-pulse"><div className="h-[240px] rounded-xl bg-surface" /><div className="mt-4 h-3 w-1/3 rounded bg-surface" /><div className="mt-3 h-5 rounded bg-surface" /><div className="mt-2 h-5 w-2/3 rounded bg-surface" /></div>)}</div>
           ) : productItems.length ? (
             <>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                 {productItems.map((item) => <ProductCard key={item.id} product={item} favorite={favorites.isFavorite(item.id)} onFavorite={favorites.toggle} onAdd={(id) => void addToCart(id)} onOpen={openProduct} />)}
               </div>
               {products.hasNextPage && <div className="mt-10 text-center"><button disabled={products.isFetchingNextPage} onClick={() => void products.fetchNextPage()} className="rounded-lg border border-line bg-white px-7 py-3 text-sm font-semibold hover:bg-surface disabled:opacity-50">{products.isFetchingNextPage ? 'Загружаем…' : 'Показать ещё'}</button></div>}
@@ -209,7 +209,7 @@ export default function App() {
           <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
             <div className="flex items-start gap-4"><Car size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Точный подбор по модели авто</h3><p className="mt-1 text-sm text-muted">Аксессуары для удобства и порядка в салоне.</p></div></div>
             <div className="flex items-start gap-4"><ShieldCheck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Износостойкие материалы</h3><p className="mt-1 text-sm text-muted">Практичные решения для регулярного использования.</p></div></div>
-            <div className="flex items-start gap-4"><Truck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Отправка в день заказа</h3><p className="mt-1 text-sm text-muted">Собираем и передаём заказы в доставку оперативно.</p></div></div>
+            <div className="flex items-start gap-4"><Truck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Подтверждение заказа</h3><p className="mt-1 text-sm text-muted">Уточняем наличие и согласуем стоимость и сроки доставки.</p></div></div>
           </div>
         </section>
       </main>

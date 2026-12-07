@@ -61,13 +61,14 @@ export default function OrdersPage({ detailId, onNavigate }: Props) {
     refetchIntervalInBackground: false,
   });
 
+  const refetchOrders = query.refetch;
   useEffect(() => {
     const refreshWhenVisible = (): void => {
-      if (document.visibilityState === 'visible') void query.refetch();
+      if (document.visibilityState === 'visible') void refetchOrders();
     };
     document.addEventListener('visibilitychange', refreshWhenVisible);
     return () => document.removeEventListener('visibilitychange', refreshWhenVisible);
-  }, [query.refetch]);
+  }, [refetchOrders]);
 
   useEffect(() => {
     const params = new URLSearchParams();
