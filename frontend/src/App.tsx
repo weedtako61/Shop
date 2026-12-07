@@ -192,10 +192,10 @@ export default function App() {
           {products.isError ? (
             <div className="rounded-xl border border-line p-12 text-center"><h3 className="text-lg font-semibold">Не удалось загрузить каталог</h3><p className="mt-2 text-sm text-muted">Проверьте подключение и попробуйте ещё раз.</p><button onClick={() => void products.refetch()} className="mt-5 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white">Повторить</button></div>
           ) : products.isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="animate-pulse"><div className="h-[240px] rounded-xl bg-surface" /><div className="mt-4 h-3 w-1/3 rounded bg-surface" /><div className="mt-3 h-5 rounded bg-surface" /><div className="mt-2 h-5 w-2/3 rounded bg-surface" /></div>)}</div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="animate-pulse"><div className="h-[240px] rounded-xl bg-surface" /><div className="mt-4 h-3 w-1/3 rounded bg-surface" /><div className="mt-3 h-5 rounded bg-surface" /><div className="mt-2 h-5 w-2/3 rounded bg-surface" /></div>)}</div>
           ) : productItems.length ? (
             <>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
                 {productItems.map((item) => <ProductCard key={item.id} product={item} favorite={favorites.isFavorite(item.id)} onFavorite={favorites.toggle} onAdd={(id) => void addToCart(id)} onOpen={openProduct} />)}
               </div>
               {products.hasNextPage && <div className="mt-10 text-center"><button disabled={products.isFetchingNextPage} onClick={() => void products.fetchNextPage()} className="rounded-lg border border-line bg-white px-7 py-3 text-sm font-semibold hover:bg-surface disabled:opacity-50">{products.isFetchingNextPage ? 'Загружаем…' : 'Показать ещё'}</button></div>}

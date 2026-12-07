@@ -250,3 +250,51 @@ async def test_order_filter_counts_ignore_selected_status(client, admin_headers)
     result = response.json()
     assert result["total"] == 1
     assert result["status_counts"]["confirmed"] == 1
+
+@pytest.mark.asyncio
+async def test_delete_product_hides_it_without_removing_the_record(client, admin_headers):
+    before = await client.get("/api/v1/products", params={"limit": 100})
+    assert before.status_code == 200
+    assert any(item["id"] == 1 for item in before.json()["items"])
+
+    deleted = await client.delete("/api/v1/admin/products/1", headers=admin_headers)
+    assert deleted.status_code == 204
+
+    after = await client.get("/api/v1/products", params={"limit": 100})
+    assert after.status_code == 200
+    assert after.json()["total"] == before.json()["total"] - 1
+    assert all(item["id"] != 1 for item in after.json()["items"])
+
+    retained = await client.get("/api/v1/admin/products/1", headers=admin_headers)
+    assert retained.status_code == 200
+    assert retained.json()["is_active"] is False
+
+
+@pytest.mark.parametrize(
+    ("extension", "image_format", "content_type"),
+    [
+        ("gif", "GIF", "image/gif"),
+        ("bmp", "BMP", "image/bmp"),
+        ("tiff", "TIFF", "image/tiff"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_upload_accepts_common_raster_formats(
+    client, admin_headers, tmp_path, monkeypatch, extension, image_format, content_type
+):
+    monkeypatch.setattr(admin_extended, "STATIC_DIR", tmp_path)
+    source = Image.new("RGB", (48, 32), color=(40, 80, 120))
+    raw = io.BytesIO()
+    source.save(raw, format=image_format)
+
+    response = await client.post(
+        "/api/v1/admin/uploads",
+        headers=admin_headers,
+        files={"file": (f"product.{extension}", raw.getvalue(), content_type)},
+    )
+
+    assert response.status_code == 200
+    filename = response.json()["image_url"].rsplit("/", 1)[-1]
+    output = Image.open(Path(tmp_path) / filename)
+    assert output.format == "WEBP"
+

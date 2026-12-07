@@ -198,8 +198,8 @@ async def upload_admin_image(
             probe = Image.open(io.BytesIO(raw))
             image_format = probe.format
             width, height = probe.size
-            if image_format not in {"JPEG", "PNG", "WEBP"}:
-                raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Поддерживаются только JPEG, PNG и WebP")
+            if image_format not in {"JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF"}:
+                raise AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Поддерживаются JPEG, PNG, WebP, GIF, BMP и TIFF")
             if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
                 raise AppError(422, "INVALID_IMAGE", "Изображение превышает допустимый размер")
             probe.verify()
