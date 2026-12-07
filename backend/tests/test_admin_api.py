@@ -297,4 +297,12 @@ async def test_upload_accepts_common_raster_formats(
     filename = response.json()["image_url"].rsplit("/", 1)[-1]
     output = Image.open(Path(tmp_path) / filename)
     assert output.format == "WEBP"
+@pytest.mark.asyncio
+async def test_stats_rejects_unsupported_period(client, admin_headers):
+    response = await client.get(
+        "/api/v1/admin/stats?days=10",
+        headers=admin_headers,
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
 

@@ -47,9 +47,11 @@ async def get_admin_session():
 
 @router.get("/stats", response_model=AdminStats, dependencies=[Depends(admin_limit)])
 async def get_admin_stats(
-    days: Literal[7, 14, 30] = Query(default=7),
+    days: int = Query(default=7, ge=1, le=30),
     db: AsyncSession = Depends(get_db),
 ):
+    if days not in {7, 14, 30}:
+        raise AppError(422, "VALIDATION_ERROR", "Период должен составлять 7, 14 или 30 дней")
     return await admin_service.stats(db, days)
 
 @router.get("/products", response_model=AdminProductList, dependencies=[Depends(admin_limit)])
