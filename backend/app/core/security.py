@@ -44,8 +44,8 @@ async def require_admin(
             raise AppError(403, "ADMIN_FORBIDDEN", "Доступ запрещён")
 
 def normalize_phone(value: str) -> str:
-    cleaned = re.sub(r"[\\s()\\-]", "", value)
-    digits = re.sub(r"\\D", "", cleaned)
-    if not re.fullmatch(r"\\+?\\d{10,15}", cleaned) or not 10 <= len(digits) <= 15:
+    cleaned = re.sub(r"[\s()-]", "", value)
+    digits = re.sub(r"\D", "", cleaned)
+    if not re.fullmatch(r"\+?\d{10,15}", cleaned) or not 10 <= len(digits) <= 15:
         raise AppError(422, "VALIDATION_ERROR", "Укажите корректный номер телефона")
     return ("+" if cleaned.startswith("+") else "") + digits

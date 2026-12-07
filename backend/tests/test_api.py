@@ -35,3 +35,16 @@ async def test_order_flow_and_tracking(client):
     assert "delivery_address" not in tracking.json()
     denied = await client.get(f"/api/v1/orders/{order['order_number']}", params={"phone_last4":"0000"})
     assert denied.status_code == 404
+
+from app.core.errors import AppError
+from app.core.security import normalize_phone
+
+
+def test_normalize_phone_accepts_spaced_and_compact_numbers():
+    assert normalize_phone("+7 999 123-45-67") == "+79991234567"
+    assert normalize_phone("79991234567") == "79991234567"
+
+
+def test_normalize_phone_rejects_invalid_numbers():
+    with pytest.raises(AppError):
+        normalize_phone("not-a-phone")
