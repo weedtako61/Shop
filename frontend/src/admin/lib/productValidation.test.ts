@@ -19,7 +19,7 @@ describe('validateProductSpecs', () => {
     expect(validateProductSpecs([
       { key: 'Материал', value: 'Сталь' },
       { key: ' материал ', value: 'Алюминий' },
-    })).toContain('не должны повторяться');
+    ])).toContain('не должны повторяться');
     expect(validateProductSpecs([{ key: 'Материал', value: 'x'.repeat(201) }])).toContain('до 200');
   });
 
