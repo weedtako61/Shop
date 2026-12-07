@@ -209,7 +209,7 @@ export default function App() {
           <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
             <div className="flex items-start gap-4"><Car size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Точный подбор по модели авто</h3><p className="mt-1 text-sm text-muted">Аксессуары для удобства и порядка в салоне.</p></div></div>
             <div className="flex items-start gap-4"><ShieldCheck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Износостойкие материалы</h3><p className="mt-1 text-sm text-muted">Практичные решения для регулярного использования.</p></div></div>
-            <div className="flex items-start gap-4"><Truck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Отправка в день заказа</h3><p className="mt-1 text-sm text-muted">Собираем и передаём заказы в доставку оперативно.</p></div></div>
+            <div className="flex items-start gap-4"><Truck size={28} strokeWidth={1.5} /><div><h3 className="font-semibold">Подтверждение заказа</h3><p className="mt-1 text-sm text-muted">Уточняем наличие и согласуем стоимость и сроки доставки.</p></div></div>
           </div>
         </section>
       </main>
